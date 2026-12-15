@@ -1,148 +1,258 @@
-# KWU - Campus Store
+<div align="center">
+  <h1>KWU: Toko Kampus</h1>
+  <p><b>Website toko kampus dengan dua jalur transaksi: B2C (katalog, keranjang, checkout) dan B2B (permintaan penawaran grosir / RFQ),<br/>
+  dilengkapi dashboard admin dan chatbot Asisten KWU.</b></p>
 
-A campus store website with two transaction paths: **B2C** (catalog, cart, checkout) and **B2B** (wholesale quote requests / RFQ), plus an admin dashboard and the Asisten KWU chatbot.
+  <img src="https://img.shields.io/badge/Next.js-16-black?style=flat-square&logo=nextdotjs&logoColor=white" alt="Next.js" />
+  <img src="https://img.shields.io/badge/TypeScript-3178C6?style=flat-square&logo=typescript&logoColor=white" alt="TypeScript" />
+  <img src="https://img.shields.io/badge/Tailwind_CSS-v4-06B6D4?style=flat-square&logo=tailwindcss&logoColor=white" alt="Tailwind CSS" />
+  <img src="https://img.shields.io/badge/Supabase-PostgreSQL-3ECF8E?style=flat-square&logo=supabase&logoColor=white" alt="Supabase" />
+</div>
+
+<br />
+
+> [!WARNING]
+> Jangan pernah meng-commit `.env.local` atau secret apa pun ke repository. Service-role key Supabase dan kredensial AI hanya boleh berada di server atau environment variables.
+
+---
+
+## Daftar Isi
+
+- [Tentang](#tentang)
+- [Fitur](#fitur)
+- [Stack](#stack)
+- [Persyaratan](#persyaratan)
+- [Cara Menjalankan (Pengembangan)](#cara-menjalankan-pengembangan)
+- [Konfigurasi Supabase (Backend)](#konfigurasi-supabase-backend)
+- [Variabel Environment](#variabel-environment)
+- [Perintah yang Tersedia](#perintah-yang-tersedia)
+- [Struktur Folder](#struktur-folder)
+- [Catatan Implementasi](#catatan-implementasi)
+- [Item Terbuka](#item-terbuka)
+- [Keamanan](#keamanan)
+
+---
+
+## Tentang
+
+**KWU: Toko Kampus** adalah website toko kampus dengan dua jalur transaksi: **B2C** (katalog, keranjang, checkout) dan **B2B** (permintaan penawaran grosir / RFQ), dilengkapi dashboard admin dan chatbot Asisten KWU.
+
+---
+
+## Fitur
+
+### Etalase (B2C)
+
+| Fitur | Keterangan |
+|-------|------------|
+| **Katalog produk** | Filter kategori, pencarian, dan pagination |
+| **Detail produk** | Satu halaman detail per produk, diakses lewat slug |
+| **Keranjang** | State keranjang global (context + localStorage) |
+| **Checkout** | Checkout B2C |
+| **Pesanan saya** | Riwayat pesanan per pengguna |
+| **Autentikasi** | Login dan register lewat Supabase Auth, plus halaman profil pengguna |
+
+### Bisnis (B2B)
+
+| Fitur | Keterangan |
+|-------|------------|
+| **Formulir RFQ** | Formulir permintaan penawaran grosir |
+| **Konfirmasi RFQ** | Halaman konfirmasi per nomor RFQ |
+| **Quotation** | Quotation dan konversi ke pesanan |
+
+### Admin
+
+| Fitur | Keterangan |
+|-------|------------|
+| **Dashboard** | Dashboard admin |
+| **Kelola produk & stok** | Mengelola produk dan stok |
+| **Kelola RFQ dan quotation** | Mengelola RFQ dan quotation |
+| **Kelola pesanan** | Mengelola pesanan |
+
+### Asisten
+
+| Fitur | Keterangan |
+|-------|------------|
+| **Chatbot Asisten KWU** | Endpoint chatbot di `api/chat`, memakai fallback aturan bila `AI_PROVIDER`, `AI_API_KEY`, atau `AI_MODEL` belum diisi |
+
+---
 
 ## Stack
 
-- [Next.js](https://nextjs.org/) 16 (App Router, Turbopack) + TypeScript
-- [Tailwind CSS](https://tailwindcss.com/) v4 (design tokens)
-- [Supabase](https://supabase.com/) PostgreSQL + Supabase Auth
-- [Zod](https://zod.dev/) for schema validation on the backend
-- [lucide-react](https://lucide.dev/) for icons
+| Teknologi | Fungsi |
+|-----------|--------|
+| [Next.js](https://nextjs.org/) 16 (App Router, Turbopack) + TypeScript | Framework aplikasi |
+| [Tailwind CSS](https://tailwindcss.com/) v4 | Styling (design tokens) |
+| [Supabase](https://supabase.com/) PostgreSQL + Supabase Auth | Database dan autentikasi |
+| [Zod](https://zod.dev/) | Validasi skema di backend |
+| [lucide-react](https://lucide.dev/) | Ikon |
 
-## Folder structure (summary)
+---
+
+## Persyaratan
+
+| Dependensi | Catatan |
+|------------|---------|
+| **Node.js dan npm** | Diperlukan untuk menginstal dependensi dan menjalankan proyek |
+| **Proyek Supabase** | Database dan autentikasi |
+| **Personal access token Supabase** | Hanya diperlukan untuk skrip `npm run migrate`, diambil dari dashboard Supabase |
+
+---
+
+## Cara Menjalankan (Pengembangan)
+
+1. Salin `.env.example` menjadi `.env.local` dan isi nilai yang relevan.
+   ```bash
+   cp .env.example .env.local
+   ```
+2. Instal dependensi:
+   ```bash
+   npm install
+   ```
+3. Jalankan server development:
+   ```bash
+   npm run dev
+   ```
+4. Buka `http://localhost:3000`.
+
+---
+
+## Konfigurasi Supabase (Backend)
+
+Buat database Supabase lalu jalankan seluruh migrasi di `supabase/migrations/` secara berurutan.
+
+### Opsi A: Pakai skrip bawaan (paling praktis)
+
+Butuh personal access token dari dashboard Supabase:
+
+```bash
+export SUPABASE_ACCESS_TOKEN="sbp_xxx"
+export SUPABASE_PROJECT_REF="ref-proyek-anda"
+npm run migrate
+```
+
+### Opsi B: Jalankan berkas SQL secara manual
+
+Jalankan tiap berkas `.sql` di `supabase/migrations/` melalui SQL Editor Supabase secara berurutan:
+
+| Berkas | Isi |
+|--------|-----|
+| `001_create_rfq_tables.sql` | RFQ, item RFQ, riwayat status, quotation |
+| `002_create_orders_tables.sql` | Pesanan dan item pesanan |
+| `003_create_products_tables.sql` | Produk dan kategori |
+
+---
+
+## Variabel Environment
+
+Isi di `.env.local`.
+
+| Variabel | Cakupan | Keterangan |
+|----------|---------|------------|
+| `NEXT_PUBLIC_SUPABASE_URL` | Publik | URL proyek Supabase |
+| `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Publik | Anon key Supabase |
+| `SUPABASE_SERVICE_ROLE_KEY` | Khusus server | Service-role key Supabase |
+| `AI_PROVIDER` | Khusus backend | Provider AI untuk chatbot |
+| `AI_API_KEY` | Khusus backend | API key AI untuk chatbot |
+| `AI_MODEL` | Khusus backend | Model AI untuk chatbot |
+| `NEXT_PUBLIC_KWU_EMAIL` | Publik, opsional | Email resmi toko, dipakai pada halaman Kontak |
+| `NEXT_PUBLIC_KWU_TELEPON` | Publik, opsional | Nomor telepon resmi toko, dipakai pada halaman Kontak |
+| `NEXT_PUBLIC_KWU_ALAMAT` | Publik, opsional | Alamat resmi toko, dipakai pada halaman Kontak |
+
+> [!IMPORTANT]
+> Jangan di-commit `.env.local` ke repository. Variabel AI diisi di backend saja (tidak ke browser).
+
+---
+
+## Perintah yang Tersedia
+
+| Perintah | Keterangan |
+|----------|------------|
+| `npm run dev` | Jalankan server development |
+| `npm run build` | Build produksi |
+| `npm run start` | Jalankan server produksi |
+| `npm run lint` | Jalankan ESLint |
+| `npm run typecheck` | Periksa tipe TypeScript |
+| `npm test` | Jalankan tes unit |
+| `npm run migrate` | Jalankan migrasi database ke Supabase |
+
+CI di GitHub menjalankan lint, typecheck, tes unit, build, dan audit dependensi produksi pada setiap push ke `master`, setiap push tag `v*`, dan setiap pull request (`.github/workflows/ci.yml`).
+
+---
+
+## Struktur Folder
 
 ```
 src/
-  app/                    # Next.js App Router routes
-    page.tsx              # Home
-    katalog/              # Product catalog (category filter, search, pagination)
-    produk/[slug]/        # Product detail
-    keranjang/            # Cart (context + localStorage)
-    checkout/             # B2C checkout
-    pesanan-saya/         # User order history
-    login/ register/      # Supabase authentication
-    profil/               # User profile
-    business/rfq/new/     # RFQ form (B2B)
-    business/rfq/confirmation/[rfqNumber]/  # RFQ confirmation
-    admin/                # Admin dashboard
-    admin/products/       # Manage products and stock
-    admin/rfqs/           # Manage RFQs and quotations
-    admin/orders/         # Manage orders
-    api/products/         # Public catalog
-    api/produk/[slug]/    # Product detail
-    api/orders/           # Create B2C orders
-    api/my/orders/        # The signed-in user's orders
-    api/rfqs/             # Create and manage RFQs
-    api/quotations/       # Quotations and conversion to orders
-    api/admin/            # Admin endpoints (products, orders, RFQ)
-    api/chat/             # Asisten KWU chatbot endpoint
+  app/                    # Route Next.js App Router
+    page.tsx              # Beranda
+    katalog/              # Katalog produk (filter kategori, pencarian, pagination)
+    produk/[slug]/        # Detail produk
+    keranjang/            # Keranjang (context + localStorage)
+    checkout/             # Checkout B2C
+    pesanan-saya/         # Riwayat pesanan pengguna
+    login/ register/      # Autentikasi Supabase
+    profil/               # Profil pengguna
+    business/rfq/new/     # Formulir RFQ B2B
+    business/rfq/confirmation/[rfqNumber]/  # Konfirmasi RFQ
+    admin/                # Dashboard admin
+    admin/products/       # Kelola produk & stok
+    admin/rfqs/           # Kelola RFQ dan quotation
+    admin/orders/         # Kelola pesanan
+    api/products/         # Katalog publik
+    api/produk/[slug]/    # Detail produk
+    api/orders/           # Buat pesanan B2C
+    api/my/orders/        # Pesanan milik pengguna
+    api/rfqs/             # Buat dan kelola RFQ
+    api/quotations/       # Quotation dan konversi ke pesanan
+    api/admin/            # Endpoint admin (produk, pesanan, RFQ)
+    api/chat/             # Endpoint chatbot Asisten KWU
   components/
     layout/               # Header, Footer
     business/             # RfqForm
     chat/                 # KwuChatbot (Asisten KWU)
   contexts/
-    cart-context.tsx      # Global cart state
+    cart-context.tsx      # State keranjang global
   lib/
     format.ts             # formatRupiah, formatDate, slugify, getErrorMessage
-    data.ts               # Sample (mock) data as fallback
-    supabase.ts           # Supabase clients (browser, server, service-role)
+    data.ts               # Data contoh (mock) sebagai fallback
+    supabase.ts           # Klien Supabase (browser, server, service-role)
   services/
-    product.service.ts    # Product service layer
-    order.service.ts      # Order service layer
-    rfq.service.ts        # RFQ service layer
-    quotation.service.ts  # Quotation service layer
+    product.service.ts    # Layer layanan produk
+    order.service.ts      # Layer layanan pesanan
+    rfq.service.ts        # Layer layanan RFQ
+    quotation.service.ts  # Layer layanan quotation
   types/
-    rfq.ts                # RFQ data types
+    rfq.ts                # Tipe data RFQ
 supabase/
-  migrations/             # Table schema for RFQs, orders, and products
+  migrations/             # Skema tabel untuk RFQ, pesanan, dan produk
 ```
 
-## Running locally (development)
+---
 
-1. Copy `.env.example` to `.env.local` and fill in the relevant values.
-   ```bash
-   cp .env.example .env.local
-   ```
-2. Install dependencies:
-   ```bash
-   npm install
-   ```
-3. Start the development server:
-   ```bash
-   npm run dev
-   ```
-4. Open `http://localhost:3000`.
+## Catatan Implementasi
 
-## Supabase configuration (backend)
+- Bahasa antarmuka: Bahasa Indonesia.
+- Zona waktu operasional: Asia/Jakarta.
+- Halaman yang butuh data dinamis dimuat dari sisi klien lewat API route agar proses build tidak bergantung pada koneksi database.
+- Data contoh di `src/lib/data.ts` hanya dipakai sebagai fallback saat Supabase belum dikonfigurasi.
+- KWU tidak menyediakan layanan pengantaran maupun penjemputan, sehingga tidak ada biaya atau jadwal pengiriman yang ditampilkan.
+- Service-role key Supabase tidak pernah disertakan di bundle browser.
 
-Create a Supabase database, then run every migration in `supabase/migrations/` in order.
+---
 
-The practical way is the bundled script (needs a personal access token from the Supabase dashboard):
+## Item Terbuka
 
-```bash
-export SUPABASE_ACCESS_TOKEN="sbp_xxx"
-export SUPABASE_PROJECT_REF="your-project-ref"
-npm run migrate
-```
+- Migrasi RLS memerlukan `raw_auth_meta_data.role` diisi admin melalui Supabase Auth.
+- Peran admin belum memiliki halaman manajemen pengguna terpisah.
+- API chatbot memakai fallback aturan bila `AI_PROVIDER`, `AI_API_KEY`, atau `AI_MODEL` belum diisi.
+- Pengujian responsivitas, aksesibilitas, dan keamanan perlu dilakukan pada perangkat nyata.
+- Kebijakan retensi data harus ditetapkan bersama pengelola kampus.
 
-Alternatively, run each `.sql` file in `supabase/migrations/` in the Supabase SQL Editor, in order:
+---
 
-- `001_create_rfq_tables.sql` (RFQ, RFQ items, status history, quotations)
-- `002_create_orders_tables.sql` (orders and order items)
-- `003_create_products_tables.sql` (products and categories)
+## Keamanan
 
-Values that must be set in `.env.local` (never commit them to the repository):
-
-- `NEXT_PUBLIC_SUPABASE_URL`
-- `NEXT_PUBLIC_SUPABASE_ANON_KEY`
-- `SUPABASE_SERVICE_ROLE_KEY` (server only)
-
-For AI (chatbot), fill these on the backend only (never in the browser):
-
-- `AI_PROVIDER`
-- `AI_API_KEY`
-- `AI_MODEL`
-
-Official store contact (optional, used on the Contact page):
-
-- `NEXT_PUBLIC_KWU_EMAIL`
-- `NEXT_PUBLIC_KWU_TELEPON`
-- `NEXT_PUBLIC_KWU_ALAMAT`
-
-## Available commands
-
-| Command | Description |
-|----------|------------|
-| `npm run dev` | Run the development server |
-| `npm run build` | Production build |
-| `npm run start` | Run the production server |
-| `npm run lint` | Run ESLint |
-| `npm run typecheck` | Type-check TypeScript |
-| `npm test` | Run unit tests |
-| `npm run migrate` | Run database migrations to Supabase |
-
-GitHub CI runs lint, typecheck, unit tests, build, and the production dependency audit on every push to `master`, every `v*` tag push, and every pull request (`.github/workflows/ci.yml`).
-
-## Implementation notes
-
-- Interface language: Indonesian.
-- Operating timezone: Asia/Jakarta.
-- Pages that need dynamic data load it on the client through API routes so the build does not depend on a database connection.
-- Sample data in `src/lib/data.ts` is only a fallback when Supabase is not configured.
-- KWU provides no delivery or pickup service, so no shipping cost or schedule is shown.
-- The Supabase service-role key is never included in the browser bundle.
-
-## Open items
-
-- The RLS migration needs `raw_auth_meta_data.role` filled in for admins through Supabase Auth.
-- The admin role has no separate user management page yet.
-- The chatbot API uses a rule-based fallback when `AI_PROVIDER`, `AI_API_KEY`, or `AI_MODEL` is not set.
-- Responsiveness, accessibility, and security testing still need to be done on real devices.
-- A data retention policy must be set together with the campus operator.
-
-## Security
-
-- Secrets and service-role keys live only on the server or in environment variables.
-- Every data-changing endpoint is validated on the backend with Zod.
-- Real secrets are never stored in the repository.
+- Secret dan service-role key hanya berada di server atau environment variables.
+- Semua endpoint yang mengubah data divalidasi di backend dengan Zod.
+- Secret asli tidak disimpan di repository.
