@@ -18,5 +18,25 @@ export function redirectAman(callback: string | null | undefined): string {
     if (kode < 32 || kode === 127 || callback[i] === "\\") return "/";
   }
 
+  // Bentuk terenkode (misalnya /%2fevil.example) didekode berlapis lalu
+  // diperiksa ulang dengan aturan yang sama agar tidak menyamar sebagai
+  // jalur absolut atau netloc ganda setelah dekode di hilir.
+  let dekode = callback;
+  for (let lapis = 0; lapis < 3; lapis += 1) {
+    let berikutnya: string;
+    try {
+      berikutnya = decodeURIComponent(dekode);
+    } catch {
+      return "/";
+    }
+    if (berikutnya === dekode) break;
+    dekode = berikutnya;
+  }
+  if (dekode.startsWith("//") || dekode.startsWith("/\\")) return "/";
+  for (let i = 0; i < dekode.length; i += 1) {
+    const kode = dekode.charCodeAt(i);
+    if (kode < 32 || kode === 127 || dekode[i] === "\\") return "/";
+  }
+
   return callback;
 }

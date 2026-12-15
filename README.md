@@ -172,7 +172,11 @@ Isi di `.env.local`.
 | `npm run build` | Build produksi |
 | `npm run start` | Jalankan server produksi |
 | `npm run lint` | Jalankan ESLint |
+| `npm run typecheck` | Periksa tipe TypeScript |
+| `npm test` | Jalankan tes unit |
 | `npm run migrate` | Jalankan migrasi database ke Supabase |
+
+CI di GitHub menjalankan lint, typecheck, tes unit, build, dan audit dependensi produksi pada setiap push ke `master`, setiap push tag `v*`, dan setiap pull request (`.github/workflows/ci.yml`).
 
 ---
 
