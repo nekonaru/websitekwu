@@ -32,6 +32,12 @@ describe("formatDate", () => {
       "2 Juni 2026"
     );
   });
+
+  it("mengunci zona Asia/Jakarta di sekitar tengah malam UTC", () => {
+    // 22:30 UTC pada 15 Januari adalah 05:30 pada 16 Januari di Jakarta.
+    // Tanpa timeZone Asia/Jakarta hasilnya tetap 15 Januari.
+    assert.equal(formatDate("2026-01-15T22:30:00Z"), "16 Januari 2026");
+  });
 });
 
 describe("slugify", () => {

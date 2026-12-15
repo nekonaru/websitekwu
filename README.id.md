@@ -122,7 +122,7 @@ Kontak resmi toko (opsional, dipakai pada halaman Kontak):
 | `npm test` | Jalankan tes unit |
 | `npm run migrate` | Jalankan migrasi database ke Supabase |
 
-CI di GitHub menjalankan lint, typecheck, tes unit, build, dan audit dependensi produksi pada setiap push ke `master` dan setiap pull request (`.github/workflows/ci.yml`).
+CI di GitHub menjalankan lint, typecheck, tes unit, build, dan audit dependensi produksi pada setiap push ke `master`, setiap push tag `v*`, dan setiap pull request (`.github/workflows/ci.yml`).
 
 ## Catatan implementasi
 

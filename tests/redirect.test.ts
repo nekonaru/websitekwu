@@ -29,4 +29,15 @@ describe("redirectAman", () => {
     assert.equal(redirectAman("/katalog\nhttps://evil.example"), "/");
     assert.equal(redirectAman("/katalog\t"), "/");
   });
+
+  it("menolak varian terenkode yang menyamar sebagai jalur absolut", () => {
+    assert.equal(redirectAman("/%2fevil.example"), "/");
+    assert.equal(redirectAman("/%5cevil.example"), "/");
+    assert.equal(redirectAman("/%09/evil.example"), "/");
+    assert.equal(redirectAman("/%252fevil.example"), "/");
+  });
+
+  it("tetap mengizinkan jalur sah yang memuat persen terenkode wajar", () => {
+    assert.equal(redirectAman("/katalog?q=buku%20tulis"), "/katalog?q=buku%20tulis");
+  });
 });

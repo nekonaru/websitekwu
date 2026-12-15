@@ -122,7 +122,7 @@ Official store contact (optional, used on the Contact page):
 | `npm test` | Run unit tests |
 | `npm run migrate` | Run database migrations to Supabase |
 
-GitHub CI runs lint, typecheck, unit tests, build, and the production dependency audit on every push to `master` and every pull request (`.github/workflows/ci.yml`).
+GitHub CI runs lint, typecheck, unit tests, build, and the production dependency audit on every push to `master`, every `v*` tag push, and every pull request (`.github/workflows/ci.yml`).
 
 ## Implementation notes
 
